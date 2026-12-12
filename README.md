@@ -54,11 +54,7 @@ The model allows complex spatial patterns and population-level dynamics to emerg
 
 ## Team Contributions
 
-The project is developed collaboratively by three team members. All experiments use the same underlying model implementation.
-
-### Daryna — Core Model and Spatial Replication
-
-Responsibilities:
+### Daryna Shevchuk — Core Model and Spatial Replication
 
 - Core agent-based model implementation.
 - Simulation engine development.
@@ -66,10 +62,9 @@ Responsibilities:
 - Spatial pattern and evolutionary kaleidoscope replication.
 - Visualization of spatial dynamical regimes.
 - Grid size sensitivity analysis.
+- Paper review — Model Description and Methodology.
 
-### Marharyta — Parameter Sensitivity and Quantitative Replication
-
-Responsibilities:
+### Marharyta Paduchak — Parameter Sensitivity and Quantitative Replication
 
 - Temptation parameter analysis.
 - Cooperation dynamics across parameter values.
@@ -77,18 +72,17 @@ Responsibilities:
 - Detailed parameter scans.
 - Analysis of dynamical transitions and switching activity.
 - Statistical comparison of simulation outcomes.
+- Paper review — Introduction and Research Motivation.
 
-### Viktoriya — Initial Conditions and Robustness
-
-Responsibilities:
+### Viktoriya Kibereva — Initial Conditions and Robustness
 
 - Analysis of different initial cooperation fractions.
 - Comparison of random and clustered initial configurations.
 - Robustness analysis across random seeds.
 - Analysis of spatial clustering.
 - Investigation of how initial spatial organization affects long-term cooperation.
+- Paper review — Main Results, Significance, and Conclusions.
 
-All team members contribute to the interpretation of results, replication conclusions, and final presentation.
 
 ## Project Structure
 
