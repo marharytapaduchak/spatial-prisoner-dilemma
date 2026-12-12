@@ -29,4 +29,3 @@ Thumbs.db
 # Large simulation outputs
 results/data/*.npy
 results/data/*.npz
-results/data/*.
