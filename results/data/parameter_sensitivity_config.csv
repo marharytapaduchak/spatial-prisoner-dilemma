@@ -1,0 +1,2 @@
+seed,grid_size,initial_cooperation_target,initial_cooperation_actual,generations,transient,self_interaction,boundary,update,b_values
+42,200,0.9,0.90025,300,100,True,fixed,synchronous,"1.1,1.3,1.5,1.7,1.77,1.85,1.9,1.95,2.1"

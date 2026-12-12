@@ -1,0 +1,3 @@
+scan,interval_start,interval_end,largest_adjacent_change,seeds_per_b,median_between_seed_sd
+coarse,1.8,1.82,0.4340991325338614,3,0.006102026157246978
+fine,1.8,1.805,0.42744106446010977,6,0.0029655626725647137

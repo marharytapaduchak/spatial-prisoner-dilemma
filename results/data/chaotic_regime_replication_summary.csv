@@ -1,0 +1,2 @@
+b,grid_size,initial_cooperation_target,generations,transient_start,n_seeds,mean_across_seeds,std_across_seeds,sem_across_seeds,approx_95pct_ci_low,approx_95pct_ci_high,reference,absolute_error,relative_error_pct
+1.9,200,0.9,500,200,10,0.3205326245847176,0.0005113779420944784,0.0001617119042188248,0.3202156692524487,0.3208495799169865,0.317766,0.002766624584717603,0.8706483968447232
