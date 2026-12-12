@@ -1,276 +1,171 @@
-# Core model and spatial pattern replication
+# Core model, spatial pattern replication, and lattice size sensitivity
 
-## 1. Model implementation
+## 1. Research objectives and experimental setup
 
-We independently implemented the spatial evolutionary
-game introduced by Nowak and May (1992).
+We independently implemented the spatial evolutionary game introduced by Nowak and May (1992). Our objectives were to (1) implement and validate the mathematical model, (2) reproduce the evolutionary kaleidoscope and the two spatial regimes illustrated in Figures 3 and 1, respectively, and (3) investigate the effects of lattice size on cooperation and spatial activity.
 
-The population is represented by a two-dimensional
-square lattice, where each agent follows one of two
-strategies: cooperation or defection.
+We represent the population as a two-dimensional lattice with binary strategies ($C=1$, $D=0$). Agents interact with their eight Moore neighbors and themselves, with fewer interactions at fixed boundaries. The payoff parameters are $R=1$, $T=b$, and $S=P=0$, where $b>1$ represents the temptation to defect. If $k_i(t)$ is the number of cooperators in the interaction neighborhood of agent $i$, including its own site, its total payoff is
 
-Agents interact with their Moore neighborhood and
-themselves. The payoff matrix is defined by R = 1,
-T = b, and S = P = 0, where b represents the
-temptation to defect.
+$$
+P_i(t)=\begin{cases}
+k_i(t), & s_i(t)=C,\\
+bk_i(t), & s_i(t)=D.
+\end{cases}
+$$
 
-At each generation, every agent adopts the strategy
-of the highest-scoring player in its local neighborhood,
-including itself.
+Each agent adopts the strategy of a highest-scoring player in its local neighborhood, including itself. We calculate all payoffs before updating any strategy, ensuring synchronous evolution. If both strategies attain the same maximum local payoff, we retain the agent's current strategy. This deterministic tie-breaking rule is our explicit implementation choice, rather than a rule specified in the original paper.
 
-We use synchronous strategy updating and fixed boundary
-conditions to reproduce the experiments presented in
-the original paper.
+We use the theoretical reference $f_C^*=12\ln(2)-8\approx0.317766$ for the corresponding chaotic regime. We measure cooperation as the proportion of agents playing $C$ and define the switching fraction as
 
-When cooperators and defectors share the highest local
-payoff, we retain the current strategy. This deterministic
-tie-breaking rule is an explicit implementation decision.
+$$
+a(t)=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}[s_i(t)\ne s_i(t-1)].
+$$
 
-The model is implemented using vectorized NumPy operations
-and SciPy filters. We separate the core model, simulation
-engine, and visualization functions into reusable modules.
+The latter measures local strategy changes, not mathematical chaos. For time-averaged statistics, we use explicitly defined inclusive post-transient windows. The experiments are documented in `notebooks/01_core_model.ipynb`, `notebooks/02_spatial_replication.ipynb`, and `notebooks/03_grid_size_sensitivity.ipynb`. Figures and numerical outputs are stored under `results/figures/` and `results/data/`.
 
-## 2. Model validation
+## 2. Independent implementation and validation
 
-We validate our implementation using 78 automated
-test cases covering the core model and simulation engine.
+We implemented the model in Python using vectorized NumPy operations and SciPy filters. The shared architecture separates payoff calculation and strategy updates (`src/model.py`), experimental execution and result storage (`src/simulation.py`), and visualization (`src/visualization.py`). The simulation engine records the cooperation fraction from generation zero onward and stores selected consecutive lattice states.
 
-To verify the vectorized implementation, we develop an
-independent reference implementation based on explicit
-Python loops.
+To validate the optimized implementation, we developed an independent reference implementation based on explicit Python loops. We compared payoffs and updated lattice configurations for 48 combinations of temptation values, boundary conditions, self-interaction settings, and random initializations, using five successive generations per configuration.
 
-We compare both implementations across 48 parameter
-configurations and five consecutive generations per
-configuration, resulting in 240 generation-level
-comparisons.
+| Validation component | Result |
+|---|---:|
+| Core model tests | 67 passed |
+| Simulation engine tests | 11 passed |
+| Total automated tests | **78/78 passed** |
+| Reference comparison configurations | 48 |
+| Generation-level comparisons | 240 |
 
-All automated tests pass successfully.
+The tests cover payoff calculation, neighborhood selection, boundary conditions, synchronous updating, tie-breaking, deterministic behavior, generation indexing, summary statistics, and data export. These checks support implementation correctness under the specified rules; they do not independently establish replication of the scientific findings.
 
-The validation confirms the consistency of payoff
-calculation, neighborhood selection, boundary conditions,
-self-interaction, synchronous updating, tie-breaking,
-and simulation result storage.
+We also reproduced the four-color visualization convention of the original paper: blue for $C\to C$, red for $D\to D$, yellow for $C\to D$, and green for $D\to C$. The colors encode transitions rather than additional strategies. At generation zero, the previous state is set equal to the initial state for visualization purposes.
 
 ## 3. Evolutionary kaleidoscope replication
 
-We reproduce Figure 3 of the original paper using
-a 99x99 lattice initialized with a single central
-defector surrounded by cooperators.
+We reproduced Figure 3 using a $99\times99$ lattice containing one central defector and 9,800 cooperators. We selected $b=1.9$, within the original interval $1.8<b<2$, and used fixed boundaries and self-interaction. Because the initialization is specified deterministically, no random seed is required.
 
-We set b = 1.9 and reproduce the spatial configurations
-at generations 30, 217, 219, and 221.
+![Evolutionary kaleidoscope replication at generations 30, 217, 219, and 221](../results/figures/figure_3_kaleidoscope_replication.png)
 
-![Evolutionary kaleidoscope replication](../results/figures/figure_3_kaleidoscope_replication.png)
+The four reproduced configurations exhibited strong qualitative agreement with the original figure. We verified horizontal and vertical reflection, diagonal reflection, and rotational symmetry in all four examined configurations. We also found no boundary defectors at generation 48 and 276 boundary defectors at generation 49, consistent with the reported propagation time.
 
-The resulting spatial patterns show strong qualitative
-agreement with the original figures.
+| Generation | Cooperators | Defectors | Cooperation fraction | Switching fraction |
+|---:|---:|---:|---:|---:|
+| 30 | 7,364 | 2,437 | 0.751352 | 0.131007 |
+| 217 | 3,920 | 5,881 | 0.399959 | 0.276298 |
+| 219 | 3,528 | 6,273 | 0.359963 | 0.248546 |
+| 221 | 3,440 | 6,361 | 0.350985 | 0.282012 |
 
-We verify that horizontal, vertical, diagonal, and
-rotational symmetry is preserved in all examined
-configurations.
+These statistics describe our reproduced configurations; the paper does not provide matching numerical counts for each panel.
 
-We also reproduce the propagation of the spatial
-pattern to the lattice boundary at generation 49,
-as reported in the original paper.
+![Propagation to the lattice boundary](../results/figures/kaleidoscope_boundary_propagation.png)
 
-We extend the simulation to 2000 generations and
-calculate the mean cooperation fraction over
-generations 300 through 2000.
+### 3.1 Long-term cooperation and transient sensitivity
 
-The observed mean cooperation is 0.316248, compared
-with the theoretical approximation of 0.317766.
+We extended the finite-lattice simulation to 2,000 generations and computed summary statistics over generations 300–2000, inclusive.
 
-The absolute difference is approximately 0.001518,
-corresponding to a relative error of approximately
-0.48%.
+| Statistic | Result |
+|---|---:|
+| Mean cooperation | **0.316248** |
+| Temporal standard deviation | 0.049472 |
+| Reference approximation | 0.317766 |
+| Absolute difference | 0.001518 |
+| Relative difference | **0.48%** |
 
-![Kaleidoscope cooperation history](../results/figures/kaleidoscope_cooperation_history.png)
+![Long-term cooperation in the evolutionary kaleidoscope](../results/figures/kaleidoscope_cooperation_history.png)
 
-These results demonstrate strong qualitative and
-quantitative agreement with the main characteristics
-of the evolutionary kaleidoscope.
+To examine sensitivity to the selected transient, we recalculated the mean using starting generations 100, 200, 300, 500, and 1,000. The resulting means ranged from 0.315079 to 0.319622. All remained close to the reference. We retained the original analysis window rather than selecting the window yielding the smallest difference.
 
-## 4. Spatial dynamical regimes
+![Sensitivity to the transient period](../results/figures/kaleidoscope_transient_sensitivity.png)
 
-We reproduce Figure 1 of the original paper using
-a 200x200 lattice initialized with 90% cooperators
-and 10% defectors.
+The result provides close numerical agreement with the paper's approximation, although our finite-lattice temporal average is not identical to the growing-region calculation in Figure 2b. Visual agreement is qualitative; we did not conduct a pixel-by-pixel comparison with the printed figure.
 
-We compare two temptation parameter values:
+## 4. Replication of spatial dynamical regimes
 
-- b = 1.77 for the relatively static regime.
-- b = 1.9 for the chaotic regime.
+We reproduced Figure 1 using a $200\times200$ lattice initialized with exactly 90% cooperators and 10% defectors. We sampled 4,000 defector positions without replacement using seed 42 and reused the identical initial lattice for both simulations. We set $b=1.77$ for the relatively static regime and $b=1.9$ for the chaotic regime. Both simulations lasted 300 generations; snapshots at generation 200 correspond to the original figure.
 
-Both simulations start from the same random initial
-configuration and run for 300 generations.
+![Replication of the relatively static and chaotic spatial regimes](../results/figures/figure_1_spatial_replication.png)
 
-We visualize the spatial configurations at generation
-200, corresponding to Figure 1 of the original paper.
+The relatively static regime exhibited predominantly cooperative regions separated by persistent defective structures. The chaotic regime exhibited more irregular spatial organization and frequent changes in strategy. We compared cooperation and switching statistics over generations 100–300, inclusive.
 
-![Spatial regime replication](../results/figures/figure_1_spatial_replication.png)
-
-The relatively static regime produces predominantly
-cooperative regions with relatively persistent
-defector structures.
-
-The chaotic regime produces dynamically changing
-spatial structures with more frequent local strategy
-transitions.
-
-We calculate summary statistics over generations
-100 through 300.
-
-| Metric | Relatively static | Chaotic |
-|--------|------------------:|--------:|
-| Mean cooperation | 0.741598 | 0.319866 |
+| Metric | Relatively static ($b=1.77$) | Chaotic ($b=1.9$) |
+|---|---:|---:|
+| Cooperation at generation 200 | 0.742600 | 0.329675 |
+| Final cooperation | 0.741975 | 0.321025 |
+| Mean cooperation | **0.741598** | **0.319866** |
 | Temporal standard deviation | 0.000705 | 0.008590 |
-| Mean switching fraction | 0.027184 | 0.239562 |
+| Switching at generation 200 | 0.027675 | 0.241825 |
+| Mean switching fraction | **0.027184** | **0.239562** |
 
-The mean cooperation in the relatively static regime
-falls within the range of 0.7 to 0.95 reported in
-the original paper.
+![Cooperation trajectories in both spatial regimes](../results/figures/spatial_regime_cooperation_history.png)
 
-The mean cooperation in the chaotic regime differs
-from the theoretical approximation by approximately
-0.66%.
+The relatively static mean falls within the range 0.70–0.95 reported in the original paper. The chaotic-regime mean differs from the reference approximation by 0.002100, or approximately 0.66% in relative terms. The mean switching fraction is approximately 8.81 times higher in the chaotic regime.
 
-We additionally introduce the switching fraction,
-which measures the proportion of agents changing
-their strategies between consecutive generations.
+![Quantitative comparison of spatial regimes](../results/figures/spatial_regime_quantitative_comparison.png)
 
-The mean switching fraction is approximately 8.81
-times higher in the chaotic regime.
+These results demonstrate that changing only the temptation parameter can substantially alter both the global cooperation level and local strategy activity under the tested configuration. Because the original random lattice is unavailable, the spatial comparison is qualitative rather than pixel-identical. This paired experiment uses one initial configuration; between-seed reproducibility is addressed separately in the team's parameter analysis.
 
-This provides additional quantitative evidence of
-the difference in spatial activity between the two
-regimes, although it does not constitute a formal
-mathematical demonstration of chaos.
+## 5. Lattice size sensitivity
 
-![Cooperation dynamics](../results/figures/spatial_regime_cooperation_history.png)
+As an extension, we investigated whether lattice size affects long-term cooperation estimates, variability across initial configurations, and spatial activity. We considered square lattices with side lengths 49, 99, and 199. For each size, we generated ten random initial configurations using seeds 0–9 and approximately 90% initial cooperation, resulting in 30 simulations. We fixed $b=1.9$, used fixed boundaries and self-interaction, and ran each simulation for 300 generations.
 
-## 5. Grid size sensitivity
+### 5.1 Long-term cooperation and between-run variability
 
-As an extension of the original study, we investigate
-the influence of lattice size on long-term cooperation
-and spatial dynamics.
+For each run, we calculated the mean cooperation fraction over generations 100–300, inclusive. We then aggregated the ten run-level means for each lattice size, using their sample standard deviation to quantify variability across seeds.
 
-We compare three lattice sizes: 49x49, 99x99, and
-199x199.
-
-For each size, we perform ten independent simulations
-with different random seeds, resulting in 30 runs.
-
-All simulations use b = 1.9, approximately 90%
-initial cooperation, fixed boundary conditions,
-and 300 generations.
-
-We calculate long-term statistics over generations
-100 through 300.
-
-| Lattice size | Mean cooperation | Std across seeds | Relative error |
-|--------------|-----------------:|-----------------:|---------------:|
-| 49x49 | 0.333159 | 0.005526 | 4.84% |
-| 99x99 | 0.325098 | 0.002092 | 2.31% |
-| 199x199 | 0.320213 | 0.001075 | 0.77% |
+| Lattice size | Mean cooperation | SD across seeds | Mean temporal SD | Relative difference |
+|---|---:|---:|---:|---:|
+| 49 × 49 | 0.333159 | 0.005526 | 0.036539 | 4.84% |
+| 99 × 99 | 0.325098 | 0.002092 | 0.016959 | 2.31% |
+| 199 × 199 | 0.320213 | 0.001075 | 0.008294 | 0.77% |
 
 ![Mean cooperation versus lattice size](../results/figures/mean_cooperation_vs_grid_size.png)
 
-Within the investigated configurations, increasing
-the lattice size improves agreement with the
-theoretical approximation.
+Across the investigated sizes, the mean cooperation estimate approached the theoretical reference. The absolute difference from the reference decreased by approximately **84.10%**, while the standard deviation of run-level means decreased by **80.54%** between the smallest and largest lattices. Error bars represent one sample standard deviation across seeds, not confidence intervals.
 
-The absolute approximation error decreases by
-84.10% between the smallest and largest lattices.
+![Cooperation dynamics across lattice sizes](../results/figures/grid_size_cooperation_dynamics.png)
 
-The standard deviation across independent runs
-decreases by 80.54%.
+Temporal variability also decreased with size, as reflected by the average within-run standard deviations. This is distinct from reduced variability between independent run-level estimates.
 
-We also observe a reduction in temporal variability
-within individual simulations.
+### 5.2 Spatial organization and local activity
 
-However, local strategy activity remains relatively
-high for all investigated lattice sizes.
+We compared four-color snapshots at generation 200 using seed 0, selected for reproducible illustration. The displayed states represent individual runs, not averages across seeds.
 
 ![Spatial patterns across lattice sizes](../results/figures/grid_size_spatial_comparison.png)
 
-These findings indicate that more stable global
-cooperation estimates do not necessarily imply
-the disappearance of local strategy transitions.
+The mean switching fractions at generation 200 were 0.226989, 0.242567, and 0.239807 for the 49, 99, and 199 lattices, respectively. Local strategy activity therefore remained substantial (approximately 23–24%) despite the reduction in global cooperation variability. These are cross-seed averages at one generation, not long-term temporal averages of switching.
 
-The decreasing fraction of boundary cells provides
-one possible explanation for the observed size
-dependence. However, our experiment does not isolate
-boundary effects from other finite-size effects.
+### 5.3 Finite-size effects
 
-## 6. Replication summary
+For a square lattice of side length $L$, the fraction of boundary cells is $(4L-4)/L^2$. It decreases from approximately 8% for the smallest lattice to 2% for the largest. This provides a possible explanation for the observed size dependence, because fixed-boundary agents have fewer interactions. However, our experiment does not isolate boundary effects from other finite-size effects, and three sizes are insufficient to establish an asymptotic scaling law.
 
-| Original result | Our result | Agreement |
-|-----------------|------------|-----------|
-| Evolutionary kaleidoscope | Four reproduced spatial patterns | Qualitative |
-| Spatial symmetry | Preserved in tested configurations | Confirmed |
-| Boundary propagation at generation 49 | Generation 49 | Exact |
-| Kaleidoscope cooperation near 0.318 | 0.316248 | Relative error: 0.48% |
-| Static-regime cooperation between 0.7 and 0.95 | 0.741598 | Within range |
-| Chaotic-regime cooperation near 0.318 | 0.319866 | Relative error: 0.66% |
+## 6. Replication assessment
+
+| Original observation | Evidence from our experiments | Assessment |
+|---|---|---|
+| Evolutionary kaleidoscope (Figure 3) | Four corresponding spatial configurations | Strong qualitative agreement |
+| Preservation of symmetry | Reflection and rotation checks on all four snapshots | Confirmed in tested states |
+| Boundary reached at generation 49 | No boundary defectors at 48; 276 at 49 | Exact agreement in propagation time |
+| Kaleidoscope cooperation near 0.318 | Mean 0.316248 | Close numerical agreement (0.48% relative difference) |
+| Relatively static cooperation between 0.70 and 0.95 | Mean 0.741598 | Within reported range |
+| Chaotic cooperation near 0.318 | Mean 0.319866 | Close numerical agreement (0.66% relative difference) |
+| More frequent changes in the chaotic regime | 8.81-fold increase in mean switching | Qualitatively consistent; additional quantitative metric |
 
 ## 7. Limitations
 
-Our implementation uses a documented deterministic
-tie-breaking rule because the original paper does
-not explicitly specify the treatment of ties
-between different strategies.
-
-The original random initial configurations are
-unavailable, so we do not claim pixel-identical
-replication of Figure 1.
-
-The grid size experiment considers only three
-lattice sizes, ten random seeds per size, and
-one temptation parameter value.
-
-All experiments use finite lattices and finite
-observation periods.
-
-The observed agreement with the theoretical
-approximation does not establish convergence in
-the infinite-lattice limit.
+- Our deterministic tie-breaking convention is an explicit implementation choice; the paper does not specify how ties between strategies are resolved.
+- Visual comparisons with the original figures are qualitative, and the original random initial lattice is unavailable.
+- All statistics use finite lattices and observation windows. Agreement with the analytical approximation is not proof of exact equality or infinite-lattice convergence.
+- The paired spatial-regime comparison uses one shared random initialization. The size experiment uses ten seeds per size, three lattice sizes, and one temptation value.
+- Switching activity characterizes local strategy changes but is not a formal diagnostic of mathematical chaos.
+- The size experiment does not separately identify the effects of boundaries, lattice size, and finite observation periods.
 
 ## 8. Conclusions
 
-We successfully implemented and validated an
-independent agent-based model of the spatial
-prisoner's dilemma.
+We independently implemented and validated the spatial Prisoner's Dilemma and reproduced the principal spatial phenomena investigated in Figures 1 and 3 of Nowak and May (1992). Our kaleidoscope experiment reproduced the characteristic symmetric patterns and boundary propagation at generation 49. Both chaotic-regime experiments yielded mean cooperation fractions close to the analytical reference, with relative differences below 1%. The paired spatial-regime experiment additionally quantified the substantial increase in local switching activity when the temptation parameter changed from 1.77 to 1.9.
 
-Our results reproduce the main spatial phenomena
-described by Nowak and May (1992), including the
-evolutionary kaleidoscope, preservation of spatial
-symmetry, and the emergence of qualitatively
-different spatial dynamical regimes.
-
-Both investigated chaotic-regime experiments
-produce mean cooperation fractions close to the
-theoretical approximation of 0.317766, with
-relative differences below 1%.
-
-Our additional analysis demonstrates substantial
-differences in local strategy activity between
-the relatively static and chaotic regimes.
-
-The grid size sensitivity experiment suggests
-that larger lattices provide more consistent
-long-term cooperation estimates and closer
-agreement with the theoretical approximation
-under the investigated conditions.
-
-Overall, our results provide strong evidence
-that the independently implemented model
-reproduces the main spatial dynamics and
-cooperation behavior reported in the original
-paper.
+Our lattice size experiment found that larger lattices yielded cooperation estimates closer to the reference and lower temporal and between-run variability under the tested conditions, while local activity remained substantial. Overall, we conclude that the investigated original phenomena were successfully replicated in qualitative terms and closely reproduced quantitatively, subject to the stated experimental limitations.
 
 ## Reference
 
-Nowak, M. A., & May, R. M. (1992).
-Evolutionary games and spatial chaos.
-Nature, 359, 826-829.
-https://doi.org/10.1038/359826a0
+Nowak, M. A., & May, R. M. (1992). *Evolutionary games and spatial chaos*. *Nature*, 359, 826–829. https://doi.org/10.1038/359826a0
