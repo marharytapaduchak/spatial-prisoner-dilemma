@@ -1,0 +1,7 @@
+Property,Original paper,Our simulation,Agreement
+Lattice size,99x99,99x99,Exact
+Initial configuration,Single central defector,Single central defector,Exact
+Spatial patterns,Four kaleidoscopic patterns,Visually matching patterns,Qualitative
+Spatial symmetry,Preserved,Preserved in all tested snapshots,Confirmed
+Boundary propagation,Generation 49,Generation 49,Exact
+Long-term cooperation,0.317766,0.316248,Relative error: 0.478%

@@ -1,0 +1,4 @@
+grid_size,number_of_agents,runs,b,generations,transient,initial_cooperation,boundary,self_interaction
+49,2401,10,1.9,300,100,0.9,fixed,True
+99,9801,10,1.9,300,100,0.9,fixed,True
+199,39601,10,1.9,300,100,0.9,fixed,True

@@ -1,0 +1,7 @@
+Property,Original paper,Our simulation,Agreement
+Lattice size,200x200,200x200,Exact
+Initial cooperation,0.9,0.9,Exact
+Snapshot generation,200,200,Exact
+Static-regime cooperation,Usually 0.7-0.95,0.741598,Within reported range
+Chaotic-regime cooperation,Approximately 0.317766,0.319866,Relative error: 0.661%
+Local strategy activity,Higher in the chaotic regime,8.81 times higher,Consistent
