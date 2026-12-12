@@ -193,7 +193,7 @@ higher mean switching activity.
 
 ## Team contributions
 
-### Person 1 — Core model and spatial pattern replication
+### Daryna — Core model and spatial pattern replication
 
 - Core model implementation
 - Simulation engine
@@ -205,14 +205,14 @@ higher mean switching activity.
 
 Status: Completed.
 
-### Person 2 — Parameter sensitivity and quantitative replication
+### Marharyta — Parameter sensitivity and quantitative replication
 
 - Temptation parameter analysis
 - Chaotic regime replication
 - Critical parameter analysis
 - Quantitative comparison
 
-### Person 3 — Initial conditions and robustness analysis
+### Viktoriya — Initial conditions and robustness analysis
 
 - Initial cooperation fraction
 - Random versus clustered configurations
