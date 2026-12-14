@@ -127,8 +127,6 @@ spatial-prisoner-dilemma/
     └── part_3_results.md
 ```
 
-Additional notebooks and documentation will be included as the remaining experiments are completed.
-
 ### Source Code
 
 The `src/` directory contains reusable components shared across the project.
@@ -165,10 +163,13 @@ Simulation outputs are organized into:
 
 ### Documentation
 
-The `report/` directory contains written analyses of model implementation and replication experiments.
-
-The complete study will also include a short summary of the original paper and a consolidated technical report.
-
+- [Paper Review](paper_review.md) — summary of the
+  original study by Nowak and May (1992).
+- [Technical Report](report/report.md) — consolidated
+  methodology, experiments, results, and conclusions.
+- [Part 1 Results](report/part_1_results.md)
+- [Part 2 Results](report/part_2_results.md)
+- [Part 3 Results](report/part_3_results.md)
 
 ## Installation
 
