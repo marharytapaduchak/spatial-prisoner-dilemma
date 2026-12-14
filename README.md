@@ -92,12 +92,15 @@ spatial-prisoner-dilemma/
 ├── README.md
 ├── requirements.txt
 ├── .gitignore
+├── .paper_review.md
 │
 ├── src/
 │   ├── __init__.py
 │   ├── model.py
 │   ├── simulation.py
 │   ├── visualization.py
+│   ├── experiments.py
+│   ├── initial_conditions.py
 │   └── README.md
 │
 ├── notebooks/
@@ -106,7 +109,8 @@ spatial-prisoner-dilemma/
 │   ├── 03_grid_size_sensitivity.ipynb
 │   ├── 04_parameter_sensitivity.ipynb
 │   ├── 05_chaotic_regime.ipynb
-│   └── 06_critical_analysis.ipynb
+│   ├── 06_critical_analysis.ipynb
+│   └── 07_initial_conditions_and_robustness.ipynb
 │
 ├── tests/
 │   ├── test_model.py
@@ -117,7 +121,10 @@ spatial-prisoner-dilemma/
 │   └── figures/
 │
 └── report/
-    └── part_1_results.md
+    ├── report.md
+    ├── part_1_results.md
+    ├── part_2_results.md
+    └── part_3_results.md
 ```
 
 Additional notebooks and documentation will be included as the remaining experiments are completed.
